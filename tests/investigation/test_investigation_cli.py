@@ -190,6 +190,12 @@ LOAD_CONFIG_OVERRIDE_CASES: list[tuple[str, list[str], dict[str, Any]]] = [
     ("task_only", ["execution.task_only=true"], {"execution.task_only": True}),
     ("agent_model", ["agent.model=gpt-5.2"], {"agent.model": "gpt-5.2"}),
     ("reasoning_effort", ["agent.reasoning_effort=xhigh"], {"agent.reasoning_effort": "xhigh"}),
+    ("reasoning_effort_max_claude", ["agent.reasoning_effort=max"], {"agent.reasoning_effort": "max"}),
+    (
+        "reasoning_effort_max_codex",
+        ["agent.name=codex", "agent.reasoning_effort=max"],
+        {"agent.reasoning_effort": "max"},
+    ),
     (
         "codex_profile",
         ["agent.name=codex", "agent.profile=custom", "agent.model=custom-model"],
@@ -246,7 +252,7 @@ def test_load_config_accepts_overrides() -> None:
 
 
 LOAD_CONFIG_REJECTED_CASES: list[tuple[str, list[str]]] = [
-    ("invalid_reasoning_effort", ["agent.reasoning_effort=max"]),
+    ("invalid_reasoning_effort", ["agent.reasoning_effort=ultra"]),
     ("profile_without_model", ["agent.name=codex", "agent.profile=custom"]),
     ("empty_profile", ["agent.name=codex", "agent.profile=''"]),
     ("profile_for_non_codex", ["agent.name=claude", "agent.profile=custom"]),
@@ -269,6 +275,10 @@ GEMINI_REASONING_EFFORT_CASES: list[tuple[str, list[str]]] = [
     ("gemini_agent", ["agent.name=gemini", "agent.reasoning_effort=high"]),
     ("gemini_pool_entry", ["agent.pool=[codex,gemini]", "agent.reasoning_effort=high"]),
 ]
+MAX_REASONING_EFFORT_REJECTED_CASES: list[tuple[str, list[str]]] = [
+    ("pi_agent", ["agent.name=pi", "agent.reasoning_effort=max"]),
+    ("cursor_pool_entry", ["agent.pool=[codex,cursor]", "agent.reasoning_effort=max"]),
+]
 
 
 def test_load_config_rejects_invalid_overrides_with_exit_2_and_gemini_reasoning_effort() -> None:
@@ -283,6 +293,14 @@ def test_load_config_rejects_invalid_overrides_with_exit_2_and_gemini_reasoning_
         with pytest.raises(SystemExit) as ctx:
             investigation_cli.load_config(overrides)
         assert "not supported for gemini" in str(getattr(ctx.value, "message", ctx.value)), name
+
+    # max reasoning effort is limited to claude and codex (as agent or pool entry)
+    for name, overrides in MAX_REASONING_EFFORT_REJECTED_CASES:
+        with pytest.raises(SystemExit) as ctx:
+            investigation_cli.load_config(overrides)
+        assert "only supported for claude and codex" in str(
+            getattr(ctx.value, "message", ctx.value)
+        ), name
 
 
 NORMALIZE_RESULTS_DIR_CASES: list[tuple[str, str, str]] = [

@@ -11,6 +11,8 @@ from typing import Optional
 from src.investigation.config import (
     PROFILE_MODEL_ERROR,
     GEMINI_REASONING_EFFORT_ERROR,
+    MAX_REASONING_EFFORT_AGENTS,
+    MAX_REASONING_EFFORT_ERROR,
     VALID_REASONING_EFFORTS,
     AgentConfig,
     ContainerConfig,
@@ -139,6 +141,11 @@ def validate_posthoc_config(cfg: PosthocPipelineConfig) -> list[str]:
         errors.append(f"agent.reasoning_effort must be one of {VALID_REASONING_EFFORTS}")
     if cfg.agent.name == "gemini" and cfg.agent.reasoning_effort is not None:
         errors.append(GEMINI_REASONING_EFFORT_ERROR)
+    if (
+        cfg.agent.reasoning_effort == "max"
+        and cfg.agent.name not in MAX_REASONING_EFFORT_AGENTS
+    ):
+        errors.append(MAX_REASONING_EFFORT_ERROR)
 
     if cfg.logging.format not in {"human", "json"}:
         errors.append(

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: bash src/scripts/idea.sh [--agent claude|codex|cursor|opencode|gemini|pi] [--agent-model <name>] [--reasoning-effort low|medium|high|xhigh] [--task-dir <path>] [--results-dir <path>] [--global-memory-dir <path>] [--cycle-index <n>] [--output-dir <path>] [--instruct <path>] [--harness-evaluated-attempt] [--containerize] [--container-image <name>] [--container-network <mode>] [--container-auth-root <path>] [--container-env-file <path>]
+# Usage: bash src/scripts/idea.sh [--agent claude|codex|cursor|opencode|gemini|pi] [--agent-model <name>] [--reasoning-effort low|medium|high|xhigh|max] [--task-dir <path>] [--results-dir <path>] [--global-memory-dir <path>] [--cycle-index <n>] [--output-dir <path>] [--instruct <path>] [--harness-evaluated-attempt] [--containerize] [--container-image <name>] [--container-network <mode>] [--container-auth-root <path>] [--container-env-file <path>]
 
 set -euo pipefail
 

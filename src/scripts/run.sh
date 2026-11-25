@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: bash src/scripts/run.sh [--agent claude|codex|cursor|opencode|gemini|pi] [--agent-model <name>] [--reasoning-effort low|medium|high|xhigh] [--task-dir <path>] [--results-dir <path>] [--global-memory-dir <path>] [--instruct <path>] [--seed-program <path>] [--rubrics-file <path>] [--idea-file <path>] [--attempt-id <id>] [--idea-dir-name <name>] [--max-program-evals-per-attempt <n>] [--harness-evaluated-attempt] [--gpu-evaluation] [--agent-timeout-seconds <n>] [--harness-evaluation-timeout-seconds <n>] [--containerize] [--container-image <name>] [--container-network <mode>] [--container-auth-root <path>] [--container-env-file <path>]
+# Usage: bash src/scripts/run.sh [--agent claude|codex|cursor|opencode|gemini|pi] [--agent-model <name>] [--reasoning-effort low|medium|high|xhigh|max] [--task-dir <path>] [--results-dir <path>] [--global-memory-dir <path>] [--instruct <path>] [--seed-program <path>] [--rubrics-file <path>] [--idea-file <path>] [--attempt-id <id>] [--idea-dir-name <name>] [--max-program-evals-per-attempt <n>] [--harness-evaluated-attempt] [--gpu-evaluation] [--agent-timeout-seconds <n>] [--harness-evaluation-timeout-seconds <n>] [--containerize] [--container-image <name>] [--container-network <mode>] [--container-auth-root <path>] [--container-env-file <path>]
 
 set -euo pipefail
 

@@ -121,9 +121,9 @@ run_with_bounded_capture() {
 validate_reasoning_effort() {
   local effort="${1:-}"
   case "$effort" in
-    ""|low|medium|high|xhigh) return 0 ;;
+    ""|low|medium|high|xhigh|max) return 0 ;;
     *)
-      echo "--reasoning-effort must be one of: low, medium, high, xhigh (got: $effort)" >&2
+      echo "--reasoning-effort must be one of: low, medium, high, xhigh, max (got: $effort)" >&2
       return 1
       ;;
   esac
@@ -136,6 +136,15 @@ validate_agent_reasoning_effort() {
   if [ "$agent" = "gemini" ] && [ -n "$effort" ]; then
     echo "--reasoning-effort is not supported for gemini" >&2
     return 1
+  fi
+  if [ "$effort" = "max" ]; then
+    case "$agent" in
+      claude|codex) ;;
+      *)
+        echo "--reasoning-effort max is only supported for claude and codex (got: $agent)" >&2
+        return 1
+        ;;
+    esac
   fi
 }
 

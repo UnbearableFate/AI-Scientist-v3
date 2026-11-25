@@ -54,16 +54,20 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*
 
 RUN npm install -g \
-    @openai/codex@0.153.4 \
+    @openai/codex@0.172.0 \
     @anthropic-ai/claude-code@2.1.285 \
     @google/gemini-cli \
     @earendil-works/pi-coding-agent@0.85.1 \
     opencode-ai@1.18.29
 
 ARG HEADLESS_COMMIT=93cd9b06b85f848af1308c41e018991b33907c5e
+# Local patch: accept reasoning effort "max" (Claude Code --effort max, Codex model_reasoning_effort="max").
+COPY src/docker/agent-cli/headless-max-effort.patch /tmp/headless-max-effort.patch
 RUN git clone --filter=blob:none https://github.com/RobertTLange/headless-cli.git /opt/headless \
     && git -C /opt/headless checkout --detach "$HEADLESS_COMMIT" \
     && test "$(git -C /opt/headless rev-parse HEAD)" = "$HEADLESS_COMMIT" \
+    && git -C /opt/headless apply /tmp/headless-max-effort.patch \
+    && rm /tmp/headless-max-effort.patch \
     && npm ci --ignore-scripts --prefix /opt/headless \
     && npm run build --prefix /opt/headless \
     && npm prune --ignore-scripts --omit=dev --prefix /opt/headless \
@@ -72,7 +76,9 @@ RUN git clone --filter=blob:none https://github.com/RobertTLange/headless-cli.gi
     && for agent in codex claude opencode pi; do \
       headless "$agent" --debug --usage --allow yolo --print-command \
         --prompt runtime-contract-smoke >/dev/null; \
-    done
+    done \
+    && headless claude --print-command --reasoning-effort max --prompt smoke | grep -q -- "--effort max" \
+    && headless codex --print-command --reasoning-effort max --prompt smoke | grep -q 'model_reasoning_effort="max"'
 ENV HEADLESS_BIN=/usr/local/bin/headless \
     AUTOILLUSTRATE_HEADLESS_BIN=/usr/local/bin/headless
 

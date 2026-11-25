@@ -30,13 +30,19 @@ from .files import missing_task_scaffold_files
 logger = logging.getLogger(__name__)
 
 VALID_AGENTS = ("claude", "codex", "cursor", "opencode", "gemini", "pi")
-VALID_REASONING_EFFORTS = ("low", "medium", "high", "xhigh")
+VALID_REASONING_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+# Agents whose CLIs accept reasoning effort "max" (Claude Code --effort, Codex model_reasoning_effort).
+MAX_REASONING_EFFORT_AGENTS = ("claude", "codex")
 VALID_PAPER_PROFILES = ("default", "standalone")
 VALID_FINAL_AI_REVIEWS = ("disabled", "openai")
 VALID_LOG_FORMATS = ("human", "json")
 PROFILE_MODEL_ERROR = "agent.model is required when agent.profile is provided"
 GEMINI_REASONING_EFFORT_ERROR = (
     "agent.reasoning_effort is not supported for gemini, including agent.pool entries"
+)
+MAX_REASONING_EFFORT_ERROR = (
+    "agent.reasoning_effort='max' is only supported for claude and codex, "
+    "including agent.pool entries"
 )
 
 
@@ -444,6 +450,10 @@ def validate(cfg: InvestigationConfig) -> None:
         cfg.agent.name == "gemini" or "gemini" in cfg.agent.pool
     ):
         raise ConfigValidationError(GEMINI_REASONING_EFFORT_ERROR)
+    if cfg.agent.reasoning_effort == "max" and any(
+        agent not in MAX_REASONING_EFFORT_AGENTS for agent in (cfg.agent.name, *cfg.agent.pool)
+    ):
+        raise ConfigValidationError(MAX_REASONING_EFFORT_ERROR)
     seen_pool: set[str] = set()
     for agent in cfg.agent.pool:
         if agent not in VALID_AGENTS:

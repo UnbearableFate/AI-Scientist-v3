@@ -168,7 +168,7 @@ All options are passed as `key=value` overrides on the command line.
 | `agent.name` | string | `claude` | Agent backend (`claude`, `codex`, `cursor`, `opencode`, `gemini`, `pi`) |
 | `agent.model` | string | `null` | Model override forwarded through Headless; `null` uses Headless's selected/configured default |
 | `agent.profile` | string | `null` | Codex profile forwarded through Headless; requires `agent.name=codex` and explicit `agent.model`; the provider must authenticate with `OPENAI_API_KEY` or `CODEX_API_KEY` |
-| `agent.reasoning_effort` | string | `null` | Global effort for every invocation: `low`, `medium`, `high`, or `xhigh`; unsupported when Gemini is selected directly or through `agent.pool` |
+| `agent.reasoning_effort` | string | `null` | Global effort for every invocation: `low`, `medium`, `high`, `xhigh`, or `max`; `max` is limited to Claude and Codex, and any effort is unsupported when Gemini is selected directly or through `agent.pool` |
 | `agent.pool` | list | `[]` | Optional harness pool sampled uniformly once per experiment cycle |
 | `agent.models` | map | `{}` | Per-agent model overrides, e.g. `agent.models.codex=gpt-5.2` |
 | `paths.task_dir` | string | `examples/circpack` | Task directory containing `task.md` and seed program |
@@ -568,7 +568,7 @@ Notes:
 
 - Agent (`agent.name`, `agent.model`, `agent.reasoning_effort`): chooses the backend and optionally forwards a model and global reasoning effort. Every supported backend runs through the pinned Headless runtime with `--allow yolo`; an unset model uses Headless's selected or configured default. Codex profiles require an explicit model so ambient Headless defaults cannot override profile intent.
   - Example: `agent.name=claude agent.model=claude-3-opus agent.reasoning_effort=high`.
-  - Valid reasoning efforts: `low`, `medium`, `high`, `xhigh`. The value applies to task drafting, ideas, attempts, papers, variants, post-hoc analysis, and nested figure agents. Gemini does not support this option; configuration validation rejects Gemini directly or in `agent.pool` when an effort is set.
+  - Valid reasoning efforts: `low`, `medium`, `high`, `xhigh`, `max`. `max` is accepted only for Claude and Codex (directly or in `agent.pool`); the container image applies `src/docker/agent-cli/headless-max-effort.patch` so Headless forwards it, and concept figures cap it at `xhigh` because autoillustrate stops there. The value applies to task drafting, ideas, attempts, papers, variants, post-hoc analysis, and nested figure agents. Gemini does not support this option; configuration validation rejects Gemini directly or in `agent.pool` when an effort is set.
   - `agent.pool=[codex,claude]` samples one harness uniformly per experiment cycle and reuses it for idea generation plus the attempt.
   - `agent.models.<agent>=...` overrides the model for a specific sampled harness, e.g. `agent.models.codex=gpt-5.2`.
 - Paths (`paths.*`): points the investigation CLI at your task and output roots.

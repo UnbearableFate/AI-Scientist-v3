@@ -226,12 +226,17 @@ def _run_script(script_name: str, *arguments: str) -> subprocess.CompletedProces
 @pytest.mark.parametrize("script_name", AGENT_SCRIPTS)
 def test_agent_script_validates_exports_and_logs_reasoning_effort(script_name: str) -> None:
     # an invalid reasoning effort is rejected
-    completed = _run_script(script_name, "--reasoning-effort", "max")
+    completed = _run_script(script_name, "--reasoning-effort", "ultra")
     assert completed.returncode == 1
     assert (
-        "--reasoning-effort must be one of: low, medium, high, xhigh (got: max)"
+        "--reasoning-effort must be one of: low, medium, high, xhigh, max (got: ultra)"
         in completed.stderr
     )
+
+    # max is limited to claude and codex
+    completed = _run_script(script_name, "--agent", "pi", "--reasoning-effort", "max")
+    assert completed.returncode == 1
+    assert "--reasoning-effort max is only supported for claude and codex" in completed.stderr
 
     # reasoning effort is not supported for gemini
     completed = _run_script(script_name, "--agent", "gemini", "--reasoning-effort", "high")

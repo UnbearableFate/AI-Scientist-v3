@@ -693,6 +693,10 @@ build_concept_figure_command() {
       low|medium|high|xhigh)
         reasoning_effort_flag="--effort ${AGENT_REASONING_EFFORT}"
         ;;
+      max)
+        # autoillustrate accepts at most xhigh.
+        reasoning_effort_flag="--effort xhigh"
+        ;;
       *)
         echo "invalid concept-figure reasoning effort: $AGENT_REASONING_EFFORT" >&2
         return 2

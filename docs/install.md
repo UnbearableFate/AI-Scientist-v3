@@ -57,7 +57,7 @@ The Docker image already contains every backend CLI below. For native
 npm install -g @anthropic-ai/claude-code@2.1.285
 
 # Codex CLI
-npm i -g @openai/codex@0.153.4
+npm i -g @openai/codex@0.172.0
 
 # Cursor CLI
 curl https://cursor.com/install -fsS | bash

@@ -32,6 +32,8 @@ from src.investigation.config import (
     VALID_AGENTS,
     PROFILE_MODEL_ERROR,
     GEMINI_REASONING_EFFORT_ERROR,
+    MAX_REASONING_EFFORT_AGENTS,
+    MAX_REASONING_EFFORT_ERROR,
     VALID_REASONING_EFFORTS,
     ContainerConfig,
     LoggingConfig,
@@ -117,7 +119,7 @@ class PipelineAgentConfig:
     )
     reasoning_effort: Optional[str] = field(
         default=None,
-        metadata={"help": "Optional effort: low|medium|high|xhigh (not Gemini)"},
+        metadata={"help": "Optional effort: low|medium|high|xhigh|max (max: claude/codex only; not Gemini)"},
     )
 
 
@@ -969,6 +971,11 @@ def validate_pipeline_config(cfg: PipelineConfig) -> list[str]:
         errors.append(f"agent.reasoning_effort must be one of {VALID_REASONING_EFFORTS}")
     if cfg.agent.name == "gemini" and cfg.agent.reasoning_effort is not None:
         errors.append(GEMINI_REASONING_EFFORT_ERROR)
+    if (
+        cfg.agent.reasoning_effort == "max"
+        and cfg.agent.name not in MAX_REASONING_EFFORT_AGENTS
+    ):
+        errors.append(MAX_REASONING_EFFORT_ERROR)
 
     if cfg.container.enabled or ("paper" in selected and phase_uses_container(cfg, "paper")):
         auth_root_raw = str(cfg.container.auth_root)

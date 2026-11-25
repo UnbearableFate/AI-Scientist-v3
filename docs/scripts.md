@@ -3,7 +3,7 @@
 ## Common agent options
 
 Agent-facing scripts accept `--agent-model <name>`, the Codex-only
-`--agent-profile <name>`, and `--reasoning-effort low|medium|high|xhigh`.
+`--agent-profile <name>`, and `--reasoning-effort low|medium|high|xhigh|max` (`max`: Claude and Codex only).
 Reasoning effort applies to every agent pass started by the script, including
 paper review/repair passes and Autoillustrate concept-figure generation.
 

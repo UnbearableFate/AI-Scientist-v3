@@ -13,4 +13,4 @@ __pycache__/
 *.egg-info/
 **/*.egg-info/
 
-# Explicit keepers are not needed today because the Dockerfile copies nothing from the repo.
+# The Dockerfile copies only src/docker/agent-cli/headless-max-effort.patch from the repo.

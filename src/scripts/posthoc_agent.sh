@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: bash src/scripts/posthoc_agent.sh --agent <agent> [--reasoning-effort low|medium|high|xhigh] --work-dir <path> (--prompt <text> | --prompt-file <path>) [options]
+# Usage: bash src/scripts/posthoc_agent.sh --agent <agent> [--reasoning-effort low|medium|high|xhigh|max] --work-dir <path> (--prompt <text> | --prompt-file <path>) [options]
 
 set -euo pipefail
 

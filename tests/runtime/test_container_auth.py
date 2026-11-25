@@ -385,7 +385,7 @@ def test_catalog_models_and_agent_cli_image_pins() -> None:
     # agent-cli dependencies are reproducibly pinned
     dockerfile = DOCKERFILE.read_text(encoding="utf-8")
     for pin in (
-        "@openai/codex@0.153.4",
+        "@openai/codex@0.172.0",
         "@anthropic-ai/claude-code@2.1.285",
         "@earendil-works/pi-coding-agent@0.85.1",
         "opencode-ai@1.18.29",

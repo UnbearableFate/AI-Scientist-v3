@@ -652,6 +652,7 @@ def test_validate_reports_exact_error() -> None:
 ERROR_FRAGMENT_CASES: list[tuple[str, Mapping[str, object], str]] = [
     ("bad-agent", {"agent.name": "bogus"}, "agent.name"),
     ("gemini-reasoning-effort", {"agent.name": "gemini", "agent.reasoning_effort": "high"}, "not supported for gemini"),
+    ("max-reasoning-effort-pi", {"agent.name": "pi", "agent.reasoning_effort": "max"}, "only supported for claude and codex"),
     *[
         (f"run-id-{run_id!r}", {"run_id": run_id}, "run_id must be one non-empty path component")
         for run_id in ("", ".", "..", "/tmp/escape", "nested/run", "a\\b")

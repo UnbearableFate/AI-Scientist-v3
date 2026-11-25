@@ -1,0 +1,80 @@
+diff --git a/src/cli.ts b/src/cli.ts
+index 8f0dd5e..f6814af 100644
+--- a/src/cli.ts
++++ b/src/cli.ts
+@@ -296,7 +296,7 @@ function usage(): string {
+     "  --profile <name>      Codex configuration profile.",
+     "  --fast                Enable Fast mode for Codex or Claude.",
+     "  --no-fast             Disable ambient Fast mode for Codex or Claude.",
+-    "  --reasoning-effort, --effort <level> Reasoning effort: low, medium, high, or xhigh.",
++    "  --reasoning-effort, --effort <level> Reasoning effort: low, medium, high, xhigh, or max.",
+     "  --billing <auto|subscription|api> Subscription first (default); Claude API uses Bedrock.",
+     "  --allow <mode>        Permission mode: read-only or yolo.",
+     "  --acp-agent <id>      With acp, resolve an ACP server from the registry by id or name.",
+@@ -756,7 +756,7 @@ function validateSafeName(value: string | undefined, label: string): string {
+ }
+ 
+ function parseReasoningEffort(value: string): ReasoningEffort {
+-  if (value === "low" || value === "medium" || value === "high" || value === "xhigh") {
++  if (value === "low" || value === "medium" || value === "high" || value === "xhigh" || value === "max") {
+     return value;
+   }
+   throw new CliError(`unsupported reasoning effort: ${value}`);
+diff --git a/src/config.ts b/src/config.ts
+index 489f9b1..6039d52 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -230,7 +230,7 @@ function parseRoleName(value: string, lineNumber: number): Role {
+ }
+ 
+ function parseConfigReasoningEffort(value: string, lineNumber: number): ReasoningEffort {
+-  if (value === "low" || value === "medium" || value === "high" || value === "xhigh") {
++  if (value === "low" || value === "medium" || value === "high" || value === "xhigh" || value === "max") {
+     return value;
+   }
+   throw new Error(`unsupported headless config reasoning_effort at line ${lineNumber}: ${value}`);
+diff --git a/src/types.ts b/src/types.ts
+index 82c02fe..6c89449 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -4,7 +4,7 @@ export type PromptFileMode = "argument" | "stdin";
+ 
+ export type AllowMode = "read-only" | "yolo";
+ 
+-export type ReasoningEffort = "low" | "medium" | "high" | "xhigh";
++export type ReasoningEffort = "low" | "medium" | "high" | "xhigh" | "max";
+ 
+ export type Env = Record<string, string | undefined>;
+ 
+diff --git a/tests/allow.test.ts b/tests/allow.test.ts
+index 5536e3b..b40270a 100644
+--- a/tests/allow.test.ts
++++ b/tests/allow.test.ts
+@@ -240,12 +240,12 @@ test("CLI rejects invalid allow mode", async () => {
+ 
+ test("CLI rejects invalid reasoning effort", async () => {
+   const stderr: string[] = [];
+-  const code = await runCli(["codex", "--reasoning-effort", "max", "--prompt", "hello"], {
++  const code = await runCli(["codex", "--reasoning-effort", "ultra", "--prompt", "hello"], {
+     stderr: (text) => stderr.push(text),
+   });
+ 
+   assert.equal(code, 2);
+-  assert.match(stderr.join(""), /unsupported reasoning effort: max/);
++  assert.match(stderr.join(""), /unsupported reasoning effort: ultra/);
+ });
+ 
+ test("preserves ambient fast settings unless a mode is explicit", () => {
+diff --git a/tests/headless.test.ts b/tests/headless.test.ts
+index 084285f..8100b3c 100644
+--- a/tests/headless.test.ts
++++ b/tests/headless.test.ts
+@@ -1220,7 +1220,7 @@ test("config parser accepts role sections and validates role fields", () => {
+   assert.throws(() => parseHeadlessConfig("[roles.explorer]\nunknown = \"value\"\n"), /unsupported headless role config key/);
+   assert.throws(() => parseHeadlessConfig("[roles.explorer]\nallow = \"maybe\"\n"), /unsupported headless config allow/);
+   assert.throws(
+-    () => parseHeadlessConfig("[roles.explorer]\nreasoning_effort = \"max\"\n"),
++    () => parseHeadlessConfig("[roles.explorer]\nreasoning_effort = \"ultra\"\n"),
+     /unsupported headless config reasoning_effort/,
+   );
+ });

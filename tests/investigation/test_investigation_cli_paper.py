@@ -423,7 +423,7 @@ def test_autoillustrate_is_not_vendored_and_image_pins_release_and_toolchain() -
         "ARG AUTOILLUSTRATE_VERSION=0.4.8",
         "ARG AUTOILLUSTRATE_HOME=/usr/local/lib/node_modules/autoillustrate",
         'npm install -g "autoillustrate@${AUTOILLUSTRATE_VERSION}"',
-        "@openai/codex@0.153.4",
+        "@openai/codex@0.172.0",
         # Autoillustrate >= 0.4.4 defaults to claude-opus-5-5, unsupported before 2.1.280.
         "@anthropic-ai/claude-code@2.1.285",
         "@earendil-works/pi-coding-agent@0.85.1",
